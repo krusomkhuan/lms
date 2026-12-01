@@ -158,3 +158,14 @@
     .board-tools .btn-group { width: 100%; display: grid; grid-template-columns: repeat(9, 1fr); }
     .select-bar { left: .5rem; right: .5rem; transform: none; max-width: none; justify-content: center; }
 }
+
+/* แถบดาวสูงสุด 5 อันดับ */
+.top-stars-bar { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-radius: 1rem; padding: .7rem .9rem; }
+.top-list { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .2rem; }
+.top-item { display: flex; align-items: center; gap: .45rem; background: #fff; border-radius: 2rem; padding: .3rem .8rem .3rem .4rem; box-shadow: 0 1px 2px rgba(0,0,0,.06); flex-shrink: 0; }
+.top-item.me { box-shadow: 0 0 0 2px #f59e0b; }
+.top-rank { font-size: 1.15rem; min-width: 1.4rem; text-align: center; font-weight: 700; color: #92400e; }
+.top-name { display: block; font-weight: 600; font-size: .9rem; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-stars { display: block; font-size: .8rem; color: #92400e; font-weight: 600; }
+.top-nudge { font-size: .85rem; margin-top: .45rem; color: #92400e; }
+.top-nudge.ok { color: #166534; }

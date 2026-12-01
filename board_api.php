@@ -89,6 +89,7 @@ function board_payload(array $board, string $role, array $me): array
         if ($s) $myScore = ['score' => $s['score'], 'feedback' => (string)$s['feedback'], 'status' => $s['status'], 'at' => $s['graded_at']];
     }
     $pending = $mod ? (int)db_value("SELECT COUNT(*) FROM board_posts WHERE board_id = ? AND status = 'pending' AND deleted_at IS NULL", [$boardId]) : 0;
+    $top = board_top_stars($board, $role, $uid);
     return [
         'ok' => true, 'rev' => (int)$board['rev'],
         'board' => [
@@ -102,6 +103,7 @@ function board_payload(array $board, string $role, array $me): array
             'can' => ['post' => board_can($role, 'post') && (in_array($window, ['open', 'late'], true) || board_can($role, 'manage')), 'comment' => board_can($role, 'comment') && ($board['allow_comments'] || $mod) && $board['status'] === 'open',
                 'react' => board_can($role, 'react') && $board['reaction_mode'] !== 'none' && $board['status'] === 'open', 'moderate' => $mod, 'manage' => board_can($role, 'manage')],
         ],
+        'top' => $top,
         'sections' => array_map(fn($s) => ['id' => (int)$s['id'], 'title' => $s['title']], db_all('SELECT * FROM board_sections WHERE board_id = ? ORDER BY sort_order, id', [$boardId])),
         'teams' => array_map(fn($t) => ['id' => (int)$t['id'], 'name' => $t['name']], db_all('SELECT * FROM board_teams WHERE board_id = ? ORDER BY sort_order, id', [$boardId])),
         'posts' => $out,

@@ -4,11 +4,13 @@
     const C = window.BOARD;
     const app = document.getElementById('board-app');
     let data = null, rev = 0, view = C.layout, teamFilter = '', pendingOnly = false, busy = false, dragging = false, map = null;
+    let topScope = 'course';           // แถบดาวสูงสุด: course = ทั้งรายวิชา (ค่าเริ่มต้น), board = กิจกรรมนี้
     let selectMode = false;            // ครูเลือกหลายคนเพื่อมอบดาวพร้อมกัน
     const picked = new Set();          // id ของโพสต์ที่เลือก
     const openComments = new Set();
 
     try { const saved = localStorage.getItem('board-view-' + C.board); if (saved && C.layouts[saved]) view = saved; } catch (e) {}
+    try { if (localStorage.getItem('board-top-' + C.board) === 'board') topScope = 'board'; } catch (e) {}
 
     // ---------- ตัวช่วย ----------
     const h = (tag, attrs = {}, ...kids) => {
@@ -378,6 +380,31 @@
         return h('div', {}, h('div', { class: 'small text-muted mb-2' }, 'คำตอบทั้งหมด ' + posts.length + ' คำตอบ · ' + list.length + ' แบบ · คลิกคำเพื่อดูรายละเอียด'), cloud, cloudDetail);
     }
 
+    /** แถบ 🏆 ดาวสูงสุด 5 อันดับ (กิจกรรมนี้ / ทั้งรายวิชา) */
+    function topStarsView() {
+        if (!data.top) return null;
+        const t = data.top[topScope];
+        const medals = ['🥇', '🥈', '🥉', '4', '5'];
+        const tab = (key, label) => h('button', { type: 'button', class: 'btn btn-sm ' + (topScope === key ? 'btn-warning' : 'btn-outline-warning'), 'aria-pressed': topScope === key ? 'true' : 'false',
+            onclick: () => { topScope = key; try { localStorage.setItem('board-top-' + C.board, key); } catch (e) {} render(); } }, label);
+        const items = t.list.length ? t.list.map((r, i) => h('div', { class: 'top-item' + (r.id === data.me.id ? ' me' : '') },
+            h('span', { class: 'top-rank' }, medals[i]),
+            h('span', { class: 'avatar-wrap' }, h('img', { src: r.avatar, class: 'avatar-sm', alt: '' }), h('span', { class: 'avatar-level', title: 'Level ' + r.level }, r.level)),
+            h('span', { class: 'min-w-0' }, h('span', { class: 'top-name' }, r.name), h('span', { class: 'top-stars' }, '⭐ ', r.stars)))) :
+            [h('div', { class: 'small text-muted' }, topScope === 'board' ? 'ยังไม่มีใครได้ดาวในกิจกรรมนี้ — ส่งงานก่อน รับดาวก่อน!' : 'ยังไม่มีใครได้ดาวในรายวิชานี้')];
+        let nudge = null;
+        if (data.me.role !== 'manager' && data.me.stars) {
+            nudge = t.in_top ? h('div', { class: 'top-nudge ok' }, '🎉 คุณอยู่ใน 5 อันดับแรก! รักษาตำแหน่งไว้นะ')
+                : h('div', { class: 'top-nudge' }, 'คุณมี ⭐ ', t.mine, (t.list.length >= 5 ? ' · อีก ' + t.need + ' ดาว ติดอันดับ 5 · ' : ' · ') + 'ส่งงานให้ทันเวลา แสดงความคิดเห็นให้เพื่อน เพื่อเก็บดาวเพิ่ม');
+        } else if (!data.top.students_see) {
+            nudge = h('div', { class: 'top-nudge' }, icon('bi-eye-slash'), ' นักเรียนยังไม่เห็นแถบนี้ — เปิด “ให้นักเรียนเห็นตารางอันดับ” ที่หน้าแก้ไขรายวิชา');
+        }
+        return h('section', { class: 'top-stars-bar mt-2', 'aria-label': 'ดาวสูงสุด 5 อันดับ' },
+            h('div', { class: 'd-flex flex-wrap align-items-center gap-2 mb-2' }, h('b', {}, '🏆 ดาวสูงสุด 5 อันดับ'),
+                h('div', { class: 'btn-group' }, tab('course', 'ทั้งรายวิชา'), tab('board', 'กิจกรรมนี้'))),
+            h('div', { class: 'top-list' }, items), nudge);
+    }
+
     // ---------- วาดหน้า ----------
     function render() {
         // เก็บข้อความที่พิมพ์ค้างในช่องความคิดเห็นก่อนวาดใหม่
@@ -393,6 +420,8 @@
         if (b.hide_until_reveal && !b.revealed) banner.push(h('div', { class: 'alert alert-info py-2 small mt-2 mb-0' }, icon('bi-eye-slash'), data.me.can.moderate ? ' นักเรียนยังมองไม่เห็นคำตอบของเพื่อน (ครูเห็นทั้งหมด) · กด "เปิดให้เห็นคำตอบ" เมื่อพร้อมเฉลย' : ' คุณเห็นเฉพาะคำตอบของตัวเอง คำตอบของเพื่อนจะแสดงเมื่อครูเปิดให้ดู'));
         if (b.require_approval && !data.me.can.moderate) banner.push(h('div', { class: 'alert alert-light border py-2 small mt-2 mb-0' }, icon('bi-shield-check'), ' โพสต์จะแสดงให้เพื่อนเห็นหลังครูอนุมัติ'));
         if (b.group_mode === 'teams' && !data.me.can.moderate) { const t = data.teams.find((x) => x.id === data.me.team_id); banner.push(h('div', { class: 'small mt-2 text-muted' }, icon('bi-people'), t ? ' ทีมของคุณ: ' + t.name : ' คุณยังไม่ได้อยู่ในทีม (แจ้งครูได้)')); }
+        const top = topStarsView();
+        if (top) banner.push(top);
         document.getElementById('board-banner').replaceChildren(...banner);
         const pendingBtn = document.getElementById('pending-filter');
         if (pendingBtn) { pendingBtn.hidden = !b.require_approval && !b.pending; document.getElementById('pending-count').textContent = b.pending; pendingBtn.classList.toggle('active', pendingOnly); }

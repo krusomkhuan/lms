@@ -215,8 +215,16 @@ try {
     $csrf[spl_object_id($alice)] = 'bad';
     ensure(api($alice, 'post_save', ['body' => 'x'])['http'] === 400, 'CSRF');
     ensure(str_contains(request_page($alice, 'leaderboard.php?course_id=' . $course), 'ยังไม่เปิดตารางอันดับ'), 'Leaderboard closed');
+    // Top-5 stars bar: teachers always see it; students only when the course leaderboard is on.
+    $teacherTop = feed($teacher)['top'];
+    ensure($teacherTop && $teacherTop['students_see'] === false && $teacherTop['course']['list'][0]['id'] === $aliceId && count($teacherTop['course']['list']) === 2, 'Teacher top 5');
+    ensure($teacherTop['course']['list'][0]['stars'] === xp_total($course, $aliceId) && $teacherTop['board']['list'][0]['level'] >= 1, 'Top 5 stars and levels');
+    ensure(feed($bob)['top'] === null, 'Student saw closed top 5');
     db_exec('UPDATE courses SET leaderboard_enabled = 1 WHERE id = ?', [$course]);
     ensure(str_contains(request_page($alice, 'leaderboard.php?course_id=' . $course), 'Board 2'), 'Leaderboard open');
+    db_exec('UPDATE boards SET rev = rev + 1 WHERE id = ?', [$board]);
+    $bobTop = feed($bob)['top'];
+    ensure($bobTop && $bobTop['course']['in_top'] === true && $bobTop['course']['mine'] === xp_total($course, $bobId), 'Student top 5 when open');
     $stale = db_exec("INSERT INTO board_uploads (board_id,user_id,kind,path,original_name,size,created_at) VALUES (?,?,'image','boards/" . str_repeat('a', 48) . ".png','old.png',1,NOW() - INTERVAL 2 DAY)", [$board, $bobId]);
     board_cleanup_uploads();
     ensure(!db_value('SELECT 1 FROM board_uploads WHERE id = ?', [$stale]), 'Stale upload cleanup');

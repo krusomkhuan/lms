@@ -333,6 +333,33 @@ function star_earned(array $stat): array
     return array_filter(star_badges(), fn($b) => $b[4]($stat));
 }
 
+/**
+ * ดาวสูงสุด 5 อันดับ (กิจกรรมนี้ และ ทั้งรายวิชา) สำหรับแถบกระตุ้นบนหน้ากระดาน
+ * นักเรียนเห็นเมื่อครูเปิดตารางอันดับของรายวิชา ครูเห็นเสมอ · คืน null เมื่อไม่แสดง
+ */
+function board_top_stars(array $board, string $role, int $userId): ?array
+{
+    $open = !empty(db_value('SELECT leaderboard_enabled FROM courses WHERE id = ?', [(int)$board['course_id']]));
+    if (!$open && !board_can($role, 'manage')) return null;
+    $rank = function (string $where, array $params) use ($userId): array {
+        $rows = db_all("SELECT u.id, u.fullname, u.avatar, SUM(x.points) AS stars FROM xp_events x JOIN users u ON u.id = x.user_id
+                        WHERE u.role = 'student' AND $where GROUP BY u.id ORDER BY stars DESC, MIN(x.id) LIMIT 5", $params);
+        $mine = (int)db_value("SELECT COALESCE(SUM(x.points),0) FROM xp_events x WHERE x.user_id = ? AND $where", array_merge([$userId], $params));
+        $list = array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['fullname'], 'avatar' => avatar_url($r), 'stars' => (int)$r['stars']], $rows);
+        $fifth = count($list) >= 5 ? $list[4]['stars'] : 0;
+        return ['list' => $list, 'mine' => $mine, 'in_top' => in_array($userId, array_column($list, 'id'), true), 'need' => max(1, $fifth - $mine + 1)];
+    };
+    $course = $rank('x.course_id = ?', [(int)$board['course_id']]);
+    $levels = star_stats((int)$board['course_id'], array_column($course['list'], 'id'));
+    foreach ($course['list'] as &$r) $r['level'] = star_level((int)($levels[$r['id']]['total'] ?? 0))['level'];
+    unset($r);
+    $boardTop = $rank('x.board_id = ?', [(int)$board['id']]);
+    $levels = star_stats((int)$board['course_id'], array_column($boardTop['list'], 'id'));
+    foreach ($boardTop['list'] as &$r) $r['level'] = star_level((int)($levels[$r['id']]['total'] ?? 0))['level'];
+    unset($r);
+    return ['board' => $boardTop, 'course' => $course, 'students_see' => $open];
+}
+
 function xp_leaderboard(int $courseId): array
 {
     return db_all("SELECT u.id, u.fullname, u.student_code, u.avatar, COALESCE(SUM(x.points),0) AS xp FROM users u
