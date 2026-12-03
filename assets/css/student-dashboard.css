@@ -1,0 +1,8 @@
+.student-dashboard .dashboard-course { border: 2px solid transparent; border-radius: 1rem; transition: border-color .15s, box-shadow .15s; }
+.student-dashboard .dashboard-course:hover, .student-dashboard .dashboard-course:focus-visible { border-color: #8caaf5; }
+.student-dashboard .dashboard-course.is-selected { border-color: #3563cc; background: #f5f8ff; }
+.student-dashboard .dashboard-heading { background: linear-gradient(120deg, #183c79, #3368aa); color: #fff; }
+.student-dashboard .dashboard-detail { scroll-margin-top: 6rem; }
+.student-dashboard .list-group-item { overflow-wrap: anywhere; }
+.student-dashboard [hidden] { display: none !important; }
+@media (max-width: 575.98px) { .student-dashboard .fs-4 { font-size: 1.2rem !important; } }

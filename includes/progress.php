@@ -31,13 +31,14 @@ function progress_results(int $courseId, int $userId = 0): array
     if (quiz_ready()) foreach (db_all("SELECT x.lesson_id, x.source_media_id, x.user_id, x.score, x.total FROM quiz_attempts x JOIN lessons l ON l.id = x.lesson_id WHERE l.course_id = ?$filter ORDER BY x.id", $params) as $a) {
         $r = &$results[$a['user_id']]['quiz:' . $a['lesson_id'] . ':' . $a['source_media_id']];
         $percent = $a['total'] ? round($a['score'] * 100 / $a['total'], 2) : 0.0;
-        $r = ['attempts' => ($r['attempts'] ?? 0) + 1, 'best' => max($r['best'] ?? 0, $percent), 'latest' => $percent, 'first' => $r['first'] ?? $percent, 'status' => 'graded', 'late' => false];
+        $best = $r === null || $percent > $r['best'];
+        $r = ['score' => $best ? (float)$a['score'] : $r['score'], 'max_score' => $best ? (float)$a['total'] : $r['max_score'], 'attempts' => ($r['attempts'] ?? 0) + 1, 'best' => max($r['best'] ?? 0, $percent), 'latest' => $percent, 'first' => $r['first'] ?? $percent, 'status' => 'graded', 'late' => false];
         unset($r);
     }
     if (assignments_ready()) foreach (db_all("SELECT x.lesson_id, x.source_media_id, x.user_id, x.score, x.max_score, x.status, x.is_late FROM assignment_submissions x JOIN lessons l ON l.id = x.lesson_id WHERE l.course_id = ?$filter ORDER BY x.id", $params) as $s) {
         $r = &$results[$s['user_id']]['assignment:' . $s['lesson_id'] . ':' . $s['source_media_id']];
         $percent = $s['score'] !== null && (float)$s['max_score'] > 0 ? round($s['score'] * 100 / $s['max_score'], 2) : null;
-        $r = ['attempts' => ($r['attempts'] ?? 0) + 1, 'best' => $percent === null ? ($r['best'] ?? null) : max($r['best'] ?? 0, $percent), 'latest' => $percent, 'first' => $r['first'] ?? $percent, 'status' => $s['status'], 'late' => (bool)$s['is_late']];
+        $r = ['score' => $s['score'] === null ? null : (float)$s['score'], 'max_score' => (float)$s['max_score'], 'attempts' => ($r['attempts'] ?? 0) + 1, 'best' => $percent === null ? ($r['best'] ?? null) : max($r['best'] ?? 0, $percent), 'latest' => $percent, 'first' => $r['first'] ?? $percent, 'status' => $s['status'], 'late' => (bool)$s['is_late']];
         unset($r);
     }
     return $results;
