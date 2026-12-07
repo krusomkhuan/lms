@@ -111,7 +111,7 @@
     function setMode(m) {
         mode = m;
         btnLap.hidden = m !== 'up';
-        document.querySelectorAll('#t-presets, #t-setup .row').forEach(function (el) { el.style.display = m === 'down' ? '' : 'none'; });
+        document.querySelectorAll('#t-setup .row').forEach(function (el) { el.style.display = m === 'down' ? '' : 'none'; });
         reset();
     }
 
@@ -135,6 +135,7 @@
     $('t-presets').addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-min]'); if (!b) return;
         var m = parseInt(b.getAttribute('data-min'), 10);
+        if (mode !== 'down') { $('mode-down').checked = true; setMode('down'); } // ในโหมดจับเวลา กดเลือกเวลา = สลับไปนับถอยหลัง
         inH.value = Math.floor(m / 60); inM.value = m % 60; inS.value = 0;
         reset();
     });
@@ -148,5 +149,6 @@
         else if (ev.key === 'l' || ev.key === 'L') lap();
     });
 
-    reset();
+    var checked = document.querySelector('input[name="tmode"]:checked'); // เบราว์เซอร์อาจจำโหมดเดิมไว้หลังรีเฟรช
+    setMode(checked ? checked.value : 'down');
 })();
