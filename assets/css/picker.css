@@ -1,0 +1,27 @@
+/* สุ่มรายชื่อตอบคำถาม (admin/picker.php) */
+.picker-stage {
+    background: radial-gradient(circle at 50% 30%, #4a2a7a 0%, #2a1650 55%, #160a2e 100%);
+    color: #fff; border-radius: 1rem; padding: 2rem 1rem 1.5rem; text-align: center; min-height: 340px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem;
+}
+.picker-label { font-size: clamp(1rem, 2.2vw, 1.4rem); color: #d7c6ff; }
+.picker-name { font-size: clamp(2.2rem, 7vw, 5rem); font-weight: 600; line-height: 1.2; word-break: break-word; }
+.picker-name.spinning { color: #cbb8ff; filter: blur(.5px); }
+.picker-name.winner { color: #ffd166; text-shadow: 0 0 24px rgba(255, 209, 102, .6); animation: picker-pop .5s ease-out; }
+.picker-code { font-size: clamp(1rem, 2.5vw, 1.6rem); color: #bfaee8; min-height: 1.5em; }
+.picker-controls { display: flex; gap: .5rem; justify-content: center; margin-top: .5rem; }
+.picker-left { font-size: .95rem; color: #bfaee8; }
+.picker-exit { display: none; }
+@keyframes picker-pop { 0% { transform: scale(.6); opacity: .2; } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+.picker-stage:fullscreen { border-radius: 0; padding: 2rem; }
+.picker-stage:fullscreen .picker-name { font-size: min(10vw, 18vh); }
+.picker-stage:fullscreen .picker-code { font-size: min(4vw, 6vh); }
+.picker-stage:fullscreen .picker-label { font-size: min(3.5vw, 5vh); }
+.picker-stage:fullscreen .picker-exit { display: inline-block; }
+
+.picker-roster { max-height: 60vh; overflow: auto; }
+.picker-roster label { display: flex; gap: .5rem; align-items: center; padding: .3rem .25rem; border-radius: .4rem; cursor: pointer; }
+.picker-roster label:hover { background: #f4f6fa; }
+.picker-roster label.picked span { text-decoration: line-through; color: #8a94a6; }
+.picker-roster small { color: #8a94a6; margin-left: auto; }
