@@ -1,0 +1,33 @@
+/* นาฬิกาจับเวลาดิจิทัล (admin/timer.php) */
+.timer-stage {
+    background: radial-gradient(circle at 50% 30%, #12406b 0%, #0b2e50 55%, #061a2e 100%);
+    color: #fff; border-radius: 1rem; padding: 2rem 1rem 1.5rem; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+    transition: background .4s;
+}
+.timer-label { font-size: clamp(1rem, 2.4vw, 1.6rem); color: #9fd8d0; min-height: 1.5em; }
+.timer-display {
+    font-family: "Courier New", ui-monospace, monospace; font-weight: 700; line-height: 1;
+    font-size: clamp(4rem, 15vw, 11rem); letter-spacing: .04em; font-variant-numeric: tabular-nums;
+    color: #5ff2d8; text-shadow: 0 0 18px rgba(95, 242, 216, .55), 0 0 40px rgba(95, 242, 216, .25);
+}
+.timer-display .ms { font-size: .4em; opacity: .75; }
+.timer-bar { width: min(90%, 900px); height: 10px; background: rgba(255,255,255,.12); border-radius: 99px; overflow: hidden; }
+.timer-bar > div { height: 100%; width: 100%; background: #1b998b; transition: width .25s linear, background .4s; }
+.timer-controls { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.timer-exit { display: none; }
+.timer-laps { list-style: none; padding: 0; margin: 0; max-height: 9rem; overflow: auto; font-family: ui-monospace, monospace; color: #cfd8e3; }
+.timer-laps li { padding: .1rem 0; }
+
+/* สถานะเวลาใกล้หมด / หมดเวลา */
+.timer-stage.warn .timer-display { color: #ffd166; text-shadow: 0 0 18px rgba(255, 209, 102, .6); }
+.timer-stage.warn .timer-bar > div { background: #ffd166; }
+.timer-stage.done { animation: timer-flash 1s steps(2, start) infinite; }
+.timer-stage.done .timer-display { color: #ff6b6b; text-shadow: 0 0 22px rgba(255, 107, 107, .7); }
+@keyframes timer-flash { 50% { background: #5a1020; } }
+
+/* เต็มจอ */
+.timer-stage:fullscreen { border-radius: 0; padding: 2rem; }
+.timer-stage:fullscreen .timer-display { font-size: min(24vw, 45vh); }
+.timer-stage:fullscreen .timer-label { font-size: min(4vw, 6vh); }
+.timer-stage:fullscreen .timer-exit { display: inline-block; }

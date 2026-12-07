@@ -11,6 +11,7 @@ $menu = [
     ['attendance_dashboard.php', 'bi-bar-chart-steps', 'สรุปการเข้าเรียน', ['attendance_dashboard.php']],
     ['question_bank.php', 'bi-archive', 'คลังข้อสอบ', ['question_bank.php', 'quiz_import.php', 'prepost.php']],
     ['groups.php', 'bi-people', 'กลุ่มผู้เรียน', ['groups.php', 'group_form.php']],
+    ['timer.php', 'bi-stopwatch', 'นาฬิกาจับเวลา', ['timer.php']],
 ];
 if ($isAdmin) {
     $menu[] = ['users.php?role=teacher', 'bi-person-video3', 'ครูผู้สอน', ['users.php#teacher']];
